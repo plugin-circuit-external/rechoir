@@ -50,12 +50,9 @@ class Filter {
         float _cutoff;
         float _resonance;
 
-        float _a1;
-        float _a2;
-        float _a3;
-        float _b1;
-        float _b2;
-        float _c;
+        float _gain;
+        float _feedback1;
+        float _feedback2;
 
         float* _in1;
         float* _in2;

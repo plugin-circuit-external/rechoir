@@ -29,7 +29,7 @@
 
 // internally we handle all audio as 32-bit floats (hence 0x7f800000)
 // this methods is used by comb and allpass
-#define undenormalise(sample) ((((*(uint32 *)&(sample))&0x7f800000)==0)&&((sample)!=0.f))
+#define undenormalise(sample) { if (((*(uint32 *)&(sample))&0x7f800000)==0) (sample) = 0.f; }
 
 /**
  * convenience utilities to process values
@@ -126,67 +126,44 @@ namespace Calc {
         }
     }
 
-    // faster alternatives for sine, cosine, atan2 and natural log calculations
+    // faster alternatives for sine, cosine and atan2 calculations
     // there will be some margins of error, but depending on use
     // case, these can be quite acceptable though be careful before
     // applying these anywhere in a DSP process
 
     inline float fastCos( float x )
     {
-        x *= 0.15915494309189535f; // 1 / ( 2 * PI );
-        x -= 0.25f + static_cast<int>( x + 0.25f );
-        x *= 16.f * (( x >= 0 ? x : -x ) - 0.5f );
-        // below adds additional precision
-        x += 0.225f * x * ( std::abs( x ) - 1.f );
+        // position within the cycle, -.5 to +.5 (for negative values of x the cycle isn't corrected)
 
-        return x;
+        float turns    = x / VST::TWO_PI + .25f;
+        float position = turns - std::trunc( turns ) - .5f;
+
+        // two parabolas that meet at the zero crossings, bent towards the actual cosine
+
+        float parabola = position * ( std::fabs( position ) * 16.f - 8.f );
+        return parabola * ( .775f + .225f * std::fabs( parabola ));
     }
 
     inline float fastSin( float x )
     {
-        return fastCos( x - 1.5707963267948966f ); // PI / 2
+        return fastCos( x - VST::PI / 2.f );
     }
 
     inline float fastAtan2( float y, float x )
     {
-        // http://pubs.opengroup.org/onlinepubs/009695399/functions/atan2.html
-        // Volkan SALMA
-        /*
-    	float r, angle;
-    	float abs_y = fabs( y ) + 1e-10f; // kludge to prevent 0/0 condition
+        // the angle in the first quadrant, a polynomial over the normalized difference of the two sides
 
-        if ( x < 0.0f ) {
-    		r = ( x + abs_y ) / ( abs_y - x );
-    		angle = 2.356194490192345f; // 3.0 * M_PI / 4.0
-    	} else {
-    		r = ( x - abs_y ) / ( x + abs_y );
-    		angle = 0.7853981633974483f; // ( M_PI / 4.0 )
-    	}
-    	angle += ( 0.1963f * r * r - 0.9817f ) * r;
-    	if ( y < 0.0f ) {
-    		return( -angle ); // negate if in quad III or IV
-    	} else {
-    		return( angle );
-        }*/
-        float abs_y = std::fabs( y ) + 1e-10f; // kludge to prevent 0/0 condition
-    	float r = ( x - std::copysign( abs_y, x )) / ( abs_y + std::fabs( x ));
-    	float angle = M_PI / 2.f - std::copysign( 0.7853981633974483f /* M_PI / 4.0 */, x );
+        float width  = std::fabs( x );
+        float height = std::fabs( y ) + 1e-10f; // prevents dividing 0 by 0
+        float ratio  = ( width - height ) / ( width + height );
+        float angle  = VST::PI / 4.f - ratio * ( .9817f - .1963f * ratio * ratio );
 
-    	angle += ( 0.1963f * r * r - 0.9817f ) * r;
+        // mirrored into the others
 
-    	return std::copysign( angle, y );
-    }
-
-    inline float fastLog( float x )
-    {
-        unsigned int bx = * ( unsigned int* ) ( &x );
-        unsigned int ex = bx >> 23;
-        signed int t    = ( signed int ) ex - ( signed int ) 127;
-        unsigned int s  = ( t < 0 ) ? ( -t ) : t;
-        bx = 1065353216 | ( bx & 8388607 );
-        x  = * ( float* ) ( &bx );
-
-        return -1.49278f + ( 2.11263f + ( -0.729104f + 0.10969f * x ) * x ) * x + 0.6931471806f * t;
+        if ( x < 0.f ) {
+            angle = VST::PI - angle;
+        }
+        return y < 0.f ? -angle : angle;
     }
 }
 }

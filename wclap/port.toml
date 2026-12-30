@@ -1,0 +1,40 @@
+title = "Rechoir"
+description = "Delay whose echoes are pitch shifted into a harmony that follows the tempo"
+authors = ["Igor Zinken"]
+license = "MIT"
+homepage = "https://github.com/igorski/rechoir"
+
+[upstream]
+repository = "https://github.com/igorski/rechoir"
+commit = "583d9a6297ee101481f67bd5d92c4e2447e34cc9"
+changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. No allocations while processing, a filter that stays stable at sample rates below 40 kHz, no reading past the delay line and the wave table, denormal numbers become 0, and damaged states are refused. Small functions that came from tutorials without a licence are written new: the filter, the decimator, the wave table generator and the fast cosine and arctangent."
+
+[[component]]
+name = "mda limiter"
+license = "MIT"
+paths = ["src/limiter.h", "src/limiter.cpp", "src/limiter.tcc"]
+notice = ["src/limiter.h"]
+
+[[component]]
+name = "smbPitchShift"
+license = "LicenseRef-WOL"
+copyright = ["COPYRIGHT 1999-2015 Stephan M. Bernsee"]
+url = "http://blogs.zynaptiq.com/bernsee"
+paths = ["src/pitchshifter.h", "src/pitchshifter.cpp"]
+notice = ["src/pitchshifter.h"]
+
+[[component]]
+name = "Freeverb"
+license = "LicenseRef-Public-Domain"
+copyright = ["Based on freeverb by Jezar at Dreampoint (June 2000)"]
+paths = ["src/comb.h", "src/comb.cpp", "src/allpass.h", "src/allpass.cpp", "src/reverb.h", "src/reverb.cpp"]
+notice = ["src/comb.h"]
+
+[[component]]
+name = "Rechoir artwork"
+kind = "artwork"
+license = "MIT"
+copyright = ["Copyright (c) 2018 Igor Zinken"]
+url = "https://github.com/igorski/rechoir"
+paths = ["resource/background.png", "resource/version.png"]
+notice = ["LICENSE"]

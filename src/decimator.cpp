@@ -52,7 +52,7 @@ void Decimator::setBits( int value )
 {
     // cap in 1 - 32 range
     _bits = std::min( 32, std::max( 1, value ));
-    _m    = 1 << ( _bits - 1 );
+    _step = std::ldexp( 1.f, _bits - 1 );
 }
 
 float Decimator::getRate()
@@ -79,24 +79,22 @@ void Decimator::restore()
 
 void Decimator::process( float* sampleBuffer, int bufferSize )
 {
-    float sample;
-    bool doProcess = ( _bits < 32 && _rate > 0.f );
-
-    if ( !doProcess ) {
+    if ( _bits == 32 || _rate <= 0.f ) {
         return;
     }
 
-    for ( int i = 0; i < bufferSize; ++i )
+    for ( float* sample = sampleBuffer; sample != sampleBuffer + bufferSize; ++sample )
     {
         _accumulator += _rate;
 
-        if ( _accumulator >= 1.f )
-        {
-            _accumulator -= 1.f;
-
-            sample = sampleBuffer[ i ];
-            sampleBuffer[ i ] = ( float ) _m * floor( sample / ( float ) _m + 0.5f );
+        if ( _accumulator < 1.f ) {
+            continue; // between two peaks the signal passes unchanged
         }
+        _accumulator -= 1.f;
+
+        // at the peak, take the multiple of the step size that is closest to the sample
+
+        *sample = _step * std::round( *sample / _step );
     }
 }
 

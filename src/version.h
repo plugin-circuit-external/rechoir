@@ -1,7 +1,9 @@
 #ifndef __VERSION_HEADER__
 #define __VERSION_HEADER__
 
-#define INT_TO_STR(x) #x
+// in two steps, so that a macro is replaced by its number first
+#define TO_STR(x) #x
+#define INT_TO_STR(x) TO_STR(x)
 
 #define MAJOR_VERSION_INT PLUGIN_MAJOR_VERSION
 #define MAJOR_VERSION_STR INT_TO_STR(MAJOR_VERSION_INT)

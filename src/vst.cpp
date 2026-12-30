@@ -52,7 +52,7 @@ Rechoir::Rechoir()
     setControllerClass( VST::PluginControllerUID );
 
     // should be created on setupProcessing, this however doesn't fire for Audio Unit using auval?
-    pluginProcess = new PluginProcess( 2 );
+    pluginProcess = new PluginProcess( 2, 512 );
 }
 
 //------------------------------------------------------------------------
@@ -356,6 +356,13 @@ tresult PLUGIN_API Rechoir::setState( IBStream* state )
 
 // --- AUTO-GENERATED SETSTATE END
 
+    // a damaged state changes nothing (the comparison is also false for NaN)
+    for ( float value : { savedDelayTime, savedDelayFeedback, savedDelayMix, savedPitchShift, savedHarmonize,
+                          savedDecimator, savedFilterCutoff, savedFilterResonance, savedOddSpeed, savedEvenSpeed }) {
+        if ( !( value >= 0.f && value <= 1.f ))
+            return kResultFalse;
+    }
+
     _bypass = savedBypass > 0;
 
 // --- AUTO-GENERATED SETSTATE APPLY START
@@ -458,7 +465,7 @@ tresult PLUGIN_API Rechoir::setupProcessing( ProcessSetup& newSetup )
 
     // TODO: creating a bunch of extra channels for no apparent reason?
     // get the correct channel amount and don't allocate more than necessary...
-    pluginProcess = new PluginProcess( 6 );
+    pluginProcess = new PluginProcess( 6, newSetup.maxSamplesPerBlock );
 
     syncModel();
 

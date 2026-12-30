@@ -57,7 +57,7 @@ BEGIN_FACTORY_DEF( "igorski.nl",
                 Igorski::VST::NAME,              // plug-in name
                 Vst::kDistributable,             // means that component and controller could be distributed on different computers
                 "Fx",                            // Subcategory for this Plug-in
-                FULL_VERSION_STR,                // Plug-in version
+                VERSION_STR,                     // Plug-in version
                 kVstVersionString,               // the VST 3 SDK version (do not change this)
                 Rechoir::createInstance )        // function pointer called when this component should be instantiated
 
@@ -67,7 +67,7 @@ BEGIN_FACTORY_DEF( "igorski.nl",
                 kVstComponentControllerClass, // the Controller category (do not change this)
                 "RechoirController",          // controller name (could be the same as component name)
                 0, "",                        // neither of these are used here
-                FULL_VERSION_STR,             // Plug-in version
+                VERSION_STR,                  // Plug-in version
                 kVstVersionString,            // the VST 3 SDK version (do not change this)
                 PluginController::createInstance ) // function pointer called when this component should be instantiated
 

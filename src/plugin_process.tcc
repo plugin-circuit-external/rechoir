@@ -72,6 +72,11 @@ void PluginProcess::process( SampleType** inBuffer, SampleType** outBuffer, int 
                 readIndex += _delayTime;
             }
 
+            // without a delay time the index is one ahead of delayIndex, also at the end of the buffer
+            if ( readIndex >= maxReadIndex ) {
+                readIndex = 0;
+            }
+
             // read the previously delayed samples from the buffer
             // ( for feedback purposes ) and append the processed pre mix buffer sample to it
 
@@ -133,14 +138,6 @@ void PluginProcess::process( SampleType** inBuffer, SampleType** outBuffer, int 
 template <typename SampleType>
 void PluginProcess::prepareMixBuffers( SampleType** inBuffer, int numInChannels, int bufferSize )
 {
-    // if the pre mix buffer wasn't created yet or the buffer size has changed
-    // delete existing buffer and create new one to match properties
-
-    if ( _preMixBuffer == 0 || _preMixBuffer->bufferSize != bufferSize ) {
-        delete _preMixBuffer;
-        _preMixBuffer = new AudioBuffer( numInChannels, bufferSize );
-    }
-
     // clone the in buffer contents
     // note the clone is always cast to float as it is
     // used for internal processing (see PluginProcess::process)
@@ -152,14 +149,6 @@ void PluginProcess::prepareMixBuffers( SampleType** inBuffer, int numInChannels,
         for ( int i = 0; i < bufferSize; ++i ) {
             outChannelBuffer[ i ] = ( float ) inChannelBuffer[ i ];
         }
-    }
-
-    // if the post mix buffer wasn't created yet or the buffer size has changed
-    // delete existing buffer and create new one to match properties
-
-    if ( _postMixBuffer == 0 || _postMixBuffer->bufferSize != bufferSize ) {
-        delete _postMixBuffer;
-        _postMixBuffer = new AudioBuffer( numInChannels, bufferSize );
     }
 }
 

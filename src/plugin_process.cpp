@@ -28,11 +28,13 @@
 
 namespace Igorski {
 
-PluginProcess::PluginProcess( int amountOfChannels ) {
+PluginProcess::PluginProcess( int amountOfChannels, int maxBufferSize ) {
 
     // cache the waveforms (as sample rate is known to be accurate on PluginProcess construction)
 
-    TablePool::setTable( WaveGenerator::generate( WaveGenerator::WaveForms::SQUARE ), WaveGenerator::WaveForms::SQUARE );
+    if ( !TablePool::hasTable( WaveGenerator::WaveForms::SQUARE )) {
+        TablePool::setTable( WaveGenerator::generate( WaveGenerator::WaveForms::SQUARE ), WaveGenerator::WaveForms::SQUARE );
+    }
 
     _delayTime     = 0;
     _delayMix      = .5f;
@@ -63,9 +65,9 @@ PluginProcess::PluginProcess( int amountOfChannels ) {
     _timeSigNumerator   = 4;
     _timeSigDenominator = 4;
 
-    // will be lazily created in the process function
-    _preMixBuffer  = 0;
-    _postMixBuffer = 0;
+    // created for the largest block, so that process() doesn't have to
+    _preMixBuffer  = new AudioBuffer( amountOfChannels, maxBufferSize );
+    _postMixBuffer = new AudioBuffer( amountOfChannels, maxBufferSize );
 }
 
 PluginProcess::~PluginProcess()

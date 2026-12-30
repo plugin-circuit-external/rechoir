@@ -54,7 +54,7 @@ class Decimator {
 
     private:
         int _bits;
-        long _m;
+        float _step; // distance between two output levels
         float _rate;
         float _accumulator;
         float _accumulatorStored;

@@ -42,7 +42,7 @@ class PluginProcess {
     const float MAX_DELAY_TIME_MS = 8000.f;
 
     public:
-        PluginProcess( int amountOfChannels );
+        PluginProcess( int amountOfChannels, int maxBufferSize );
         ~PluginProcess();
 
         // apply effect to incoming sampleBuffer contents

@@ -24,6 +24,7 @@
 #define __WAVETABLE_H_INCLUDED__
 
 #include "global.h"
+#include <cmath>
 
 namespace Igorski {
 class WaveTable
@@ -53,15 +54,16 @@ class WaveTable
          */
         inline float peek()
         {
+            // keep the accumulator in the bounds of the sample frequency this table was made for
+            float maxAccumulator = _sampleRateOverLength * tableLength;
+            if ( _accumulator >= maxAccumulator )
+                _accumulator = std::fmod( _accumulator, maxAccumulator );
+
             // the wave table offset to read from
             int readOffset = ( _accumulator == 0 ) ? 0 : ( int ) ( _accumulator / _sampleRateOverLength );
 
             // increment the accumulators read offset
             _accumulator += _frequency;
-
-            // keep the accumulator in the bounds of the sample frequency
-            if ( _accumulator > VST::SAMPLE_RATE )
-                _accumulator -= VST::SAMPLE_RATE;
 
             // return the sample present at the calculated offset within the table
             return _buffer[ readOffset ];
