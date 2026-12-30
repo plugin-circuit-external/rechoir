@@ -30,6 +30,8 @@ VT323 Project Authors), the labels in Jersey 10 (Copyright 2023 The Soft Type Pr
 
 ## As in the original
 
+- The pitch shifter's fast cosine is wrong for negative angles, where it can give more than 100 instead of -1 to 1. It's part of the sound, so
+  the new version does the same.
 - Bypass has no control in the editor, only in the host's list.
 - A new sample rate or block size makes the whole process again, so the delay starts empty.
 - It has a note input that does nothing.

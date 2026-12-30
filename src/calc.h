@@ -133,15 +133,17 @@ namespace Calc {
 
     inline float fastCos( float x )
     {
-        // position within the cycle, -.5 to +.5 (for negative values of x the cycle isn't corrected)
+        // position within the cycle, -.5 to +.5, a quarter ahead as the parabolas below make a sine
+        // (for negative values of x the cycle isn't corrected and the result can be far outside of -1 to +1. The
+        // pitch shifter's sound depends on where it jumps, so the order of these operations matters)
 
-        float turns    = x / VST::TWO_PI + .25f;
-        float position = turns - std::trunc( turns ) - .5f;
+        float turns    = x * ( 1.f / VST::TWO_PI );
+        float position = turns - ( .25f + std::trunc( turns + .25f ));
 
         // two parabolas that meet at the zero crossings, bent towards the actual cosine
 
         float parabola = position * ( std::fabs( position ) * 16.f - 8.f );
-        return parabola * ( .775f + .225f * std::fabs( parabola ));
+        return parabola + .225f * parabola * ( std::fabs( parabola ) - 1.f );
     }
 
     inline float fastSin( float x )
@@ -151,19 +153,17 @@ namespace Calc {
 
     inline float fastAtan2( float y, float x )
     {
-        // the angle in the first quadrant, a polynomial over the normalized difference of the two sides
+        // starts at the diagonal of the quadrant x is in, and turns away from it by a polynomial
+        // over the normalized difference of the two sides
 
-        float width  = std::fabs( x );
-        float height = std::fabs( y ) + 1e-10f; // prevents dividing 0 by 0
-        float ratio  = ( width - height ) / ( width + height );
-        float angle  = VST::PI / 4.f - ratio * ( .9817f - .1963f * ratio * ratio );
+        float width    = std::fabs( x );
+        float height   = std::fabs( y ) + 1e-10f; // prevents dividing 0 by 0
+        float ratio    = ( width - height ) / ( width + height );
+        float turn     = ( .9817f - .1963f * ratio * ratio ) * ratio;
+        float diagonal = M_PI / 2 - std::copysign( VST::PI / 4.f, x );
+        float angle    = std::signbit( x ) ? diagonal + turn : diagonal - turn;
 
-        // mirrored into the others
-
-        if ( x < 0.f ) {
-            angle = VST::PI - angle;
-        }
-        return y < 0.f ? -angle : angle;
+        return std::copysign( angle, y ); // also for a negative 0
     }
 }
 }
