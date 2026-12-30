@@ -19,7 +19,7 @@ notice = ["src/limiter.h"]
 name = "smbPitchShift"
 license = "LicenseRef-WOL"
 copyright = ["COPYRIGHT 1999-2015 Stephan M. Bernsee"]
-url = "http://blogs.zynaptiq.com/bernsee"
+url = "https://blogs.zynaptiq.com/bernsee/pitch-shifting-using-the-ft/"
 paths = ["src/pitchshifter.h", "src/pitchshifter.cpp"]
 notice = ["src/pitchshifter.h"]
 
