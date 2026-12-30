@@ -21,6 +21,13 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 - The version in the plugin's description is 1.0.0. It was the names of the macros.
 - A state with a value that isn't 0..1 is refused. The controller's text starts empty instead of with whatever was in memory.
 
+## Changes to the pictures
+
+The lettering in `background.png` and `version.png` was set in SynchroLET, Silom and Myriad Pro, which aren't free fonts. `wclap/lettering.py`
+sets it new, with the same places, sizes and colours; nothing else in the pictures is changed. The title is in VT323 (Copyright 2011, The
+VT323 Project Authors), the labels in Jersey 10 (Copyright 2023 The Soft Type Project Authors), the words around the Scale knob in Source Sans
+3 (Copyright 2010-2020 Adobe), all under the SIL Open Font License 1.1. No font file is included. The design file, which contains parts of the old fonts, is removed from this branch.
+
 ## As in the original
 
 - Bypass has no control in the editor, only in the host's list.
