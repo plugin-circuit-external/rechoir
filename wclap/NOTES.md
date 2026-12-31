@@ -21,7 +21,7 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 - The new cosine is one polynomial over the whole turn, fitted by us, and the new arctangent is written from [Shima's
   article](https://dspguru.com/dsp/tricks/fixed-point-atan2-with-self-normalization/) alone. The original's cosine is wrong for negative angles, where it
   can give more than 100 instead of -1 to 1, and ours isn't. That changes the sound when the pitch is shifted: the original then adds a low
-  rumble that isn't in the input, and ours doesn't. Ours stays within about 3 dB of a build with exact cosine, sine and arctangent. We
+  rumble that isn't in the input, and ours doesn't. A build with exact cosine, sine and arctangent doesn't have it either. We
   measured both channels from 20 Hz up in 36 settings per sample rate. At 176.4 and 192 kHz the rumble lies at 20 to 160 Hz and practically
   every setting with shifted pitch is affected (34 of 36), up to about 7 dB quieter than the original. At 44.1 to 96 kHz it is almost only at
   20 to 40 Hz, and 25 to 27 of the 36 settings have a band that is more than 1 dB off.
