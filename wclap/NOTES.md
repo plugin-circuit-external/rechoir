@@ -14,9 +14,16 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 - The wave table that switches the pitch shifters was read past its end when its oscillator had counted to exactly the sample rate.
 - At sample rates below 40 kHz the filter's range goes above half of it, where it isn't stable. There it stops just below.
 - Denormal numbers in the reverb become 0, as `undenormalise` was meant to do: WebAssembly can't switch them off, and they are slow on Intel.
-- These small parts are written new from what they do, because they came from places without a licence: the filter and the decimator (musicdsp.org,
-  entries 38 and 124), the square wave table for sample rates above 96 kHz (hackmeopen.com), and the fast cosine and arctangent. The unused
-  wave forms and the fast logarithm are gone.
+- These small parts are written new from what they do. The filter and the decimator (musicdsp.org, entries 38 and 124) and the square wave table
+  for sample rates above 96 kHz (hackmeopen.com) came from places that name no licence. The fast cosine follows an answer on Stack Overflow,
+  which is under CC BY-SA 4.0, a share-alike licence that this bundle avoids. The fast arctangent follows a comment that names no licence, but
+  its mathematics are by Jim Shima, who placed them in the public domain. The unused wave forms and the fast logarithm are gone.
+- The new cosine is one polynomial over the whole turn, fitted by us, and the new arctangent is written from [Shima's
+  article](https://dspguru.com/dsp/tricks/fixed-point-atan2-with-self-normalization/) alone. The original's cosine is wrong for negative angles, where it
+  can give more than 100 instead of -1 to 1, and ours isn't. That changes the sound of
+  a few settings with shifted pitch. In 100 random settings of 3 s, 31 are the same sample for sample, the median difference is -42 dB, and 9
+  of 10 are below -20 dB. The level of an octave band differs by 0.05 dB or less in 9 of 10 bands, by more than 1 dB in 5 of the 100 settings
+  and by 4.3 dB at most.
 - The pitch shifter by Stephan M. Bernsee has its copyright and licence text back, which it asks for.
 - The version in the plugin's description is 1.0.0. It was the names of the macros.
 - A state with a value that isn't 0..1 is refused. The controller's text starts empty instead of with whatever was in memory.
@@ -30,8 +37,7 @@ VT323 Project Authors), the labels in Jersey 10 (Copyright 2023 The Soft Type Pr
 
 ## As in the original
 
-- The pitch shifter's fast cosine is wrong for negative angles, where it can give more than 100 instead of -1 to 1. It's part of the sound, so
-  the new version does the same.
 - Bypass has no control in the editor, only in the host's list.
 - A new sample rate or block size makes the whole process again, so the delay starts empty.
+- A reset of the plugin doesn't empty the delay.
 - It has a note input that does nothing.

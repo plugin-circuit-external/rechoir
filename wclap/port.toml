@@ -7,7 +7,7 @@ homepage = "https://github.com/igorski/rechoir"
 [upstream]
 repository = "https://github.com/igorski/rechoir"
 commit = "583d9a6297ee101481f67bd5d92c4e2447e34cc9"
-changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. No allocations while processing, a filter that stays stable at sample rates below 40 kHz, no reading past the delay line and the wave table, denormal numbers become 0, and damaged states are refused. Small functions that came from tutorials without a licence are written new: the filter, the decimator, the wave table generator and the fast cosine and arctangent. The lettering in the pictures is set in other fonts, VT323, Jersey 10 and Source Sans 3 (SIL Open Font License 1.1)."
+changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. No allocations while processing, a filter that stays stable at sample rates below 40 kHz, no reading past the delay line and the wave table, denormal numbers become 0, and damaged states are refused. Small functions that came from places without a licence, or with a share-alike one, are written new: the filter, the decimator, the wave table generator and the pitch shifter's fast cosine and arctangent. The new cosine is right for negative angles too, so a few settings with shifted pitch sound different. The lettering in the pictures is set in other fonts, VT323, Jersey 10 and Source Sans 3 (SIL Open Font License 1.1)."
 
 [[component]]
 name = "mda limiter"

@@ -133,17 +133,16 @@ namespace Calc {
 
     inline float fastCos( float x )
     {
-        // position within the cycle, -.5 to +.5, a quarter ahead as the parabolas below make a sine
-        // (for negative values of x the cycle isn't corrected and the result can be far outside of -1 to +1. The
-        // pitch shifter's sound depends on where it jumps, so the order of these operations matters)
+        // the distance to the nearest whole turn, -.5 to +.5 of a turn, for negative angles too
 
-        float turns    = x * ( 1.f / VST::TWO_PI );
-        float position = turns - ( .25f + std::trunc( turns + .25f ));
+        float t = x / VST::TWO_PI;
+        t -= std::nearbyint( t );
 
-        // two parabolas that meet at the zero crossings, bent towards the actual cosine
+        // the cosine is even, so a polynomial in the square of that covers all of the turn. Its coefficients
+        // are a minimax fit (Remez exchange) of cos( 2 * PI * t ), which is off by .00004 at most
 
-        float parabola = position * ( std::fabs( position ) * 16.f - 8.f );
-        return parabola + .225f * parabola * ( std::fabs( parabola ) - 1.f );
+        float s = t * t;
+        return .9999598f + s * ( -19.731042f + s * ( 64.673431f + s * ( -82.403551f + s * 45.646558f )));
     }
 
     inline float fastSin( float x )
@@ -151,19 +150,24 @@ namespace Calc {
         return fastCos( x - VST::PI / 2.f );
     }
 
+    // after Jim Shima, "Fixed-Point Atan2 With Self Normalization" (1999), which is in the public domain:
+    // https://dspguru.com/dsp/tricks/fixed-point-atan2-with-self-normalization/
+
     inline float fastAtan2( float y, float x )
     {
-        // starts at the diagonal of the quadrant x is in, and turns away from it by a polynomial
-        // over the normalized difference of the two sides
+        float height = std::fabs( y ) + 1e-10f; // prevents dividing 0 by 0
+        float r, angle;
 
-        float width    = std::fabs( x );
-        float height   = std::fabs( y ) + 1e-10f; // prevents dividing 0 by 0
-        float ratio    = ( width - height ) / ( width + height );
-        float turn     = ( .9817f - .1963f * ratio * ratio ) * ratio;
-        float diagonal = M_PI / 2 - std::copysign( VST::PI / 4.f, x );
-        float angle    = std::signbit( x ) ? diagonal + turn : diagonal - turn;
+        if ( x >= 0.f ) { // quadrant I
+            r     = ( x - height ) / ( x + height );
+            angle = VST::PI / 4.f;
+        } else { // quadrant II
+            r     = ( x + height ) / ( height - x );
+            angle = VST::PI * .75f;
+        }
+        angle += .1963f * r * r * r - .9817f * r;
 
-        return std::copysign( angle, y ); // also for a negative 0
+        return std::signbit( y ) ? -angle : angle; // quadrants III and IV mirror these
     }
 }
 }
