@@ -20,10 +20,11 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
   its mathematics are by Jim Shima, who placed them in the public domain. The unused wave forms and the fast logarithm are gone.
 - The new cosine is one polynomial over the whole turn, fitted by us, and the new arctangent is written from [Shima's
   article](https://dspguru.com/dsp/tricks/fixed-point-atan2-with-self-normalization/) alone. The original's cosine is wrong for negative angles, where it
-  can give more than 100 instead of -1 to 1, and ours isn't. That changes the sound of
-  a few settings with shifted pitch. In 100 random settings of 3 s, 31 are the same sample for sample, the median difference is -42 dB, and 9
-  of 10 are below -20 dB. The level of an octave band differs by 0.05 dB or less in 9 of 10 bands, by more than 1 dB in 5 of the 100 settings
-  and by 4.3 dB at most.
+  can give more than 100 instead of -1 to 1, and ours isn't. That changes the sound when the pitch is shifted: the original then adds a low
+  rumble that isn't in the input, and ours doesn't. Ours stays within about 3 dB of a build with exact cosine, sine and arctangent. We
+  measured both channels from 20 Hz up in 36 settings per sample rate. At 176.4 and 192 kHz the rumble lies at 20 to 160 Hz and practically
+  every setting with shifted pitch is affected (34 of 36), up to about 7 dB quieter than the original. At 44.1 to 96 kHz it is almost only at
+  20 to 40 Hz, and 25 to 27 of the 36 settings have a band that is more than 1 dB off.
 - The pitch shifter by Stephan M. Bernsee has its copyright and licence text back, which it asks for.
 - The version in the plugin's description is 1.0.0. It was the names of the macros.
 - A state with a value that isn't 0..1 is refused. The controller's text starts empty instead of with whatever was in memory.
